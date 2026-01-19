@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Organizaciones Islámicas en Argentina - Registro Nacional de Cultos</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0d1b2a 0%, #1b263b 50%, #415a77 100%);
+            min-height: 100vh;
+            color: #e0e1dd;
+        }
+
+        .header {
+            background: rgba(13, 27, 42, 0.95);
+            backdrop-filter: blur(20px);
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid rgba(119, 141, 169, 0.3);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .title-section {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #2d6a4f 0%, #40916c 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            box-shadow: 0 4px 15px rgba(45, 106, 79, 0.4);
+        }
+
+        h1 {
+            font-size: 1.6rem;
+            font-weight: 600;
+            background: linear-gradient(90deg, #e0e1dd, #778da9);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            font-size: 0.9rem;
+            color: #778da9;
+            font-weight: 400;
+        }
+
+        .stats-container {
+            display: flex;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .stat-card {
+            background: rgba(45, 106, 79, 0.2);
+            border: 1px solid rgba(64, 145, 108, 0.3);
+            border-radius: 12px;
+            padding: 1rem 1.5rem;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(45, 106, 79, 0.3);
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #52b788;
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: #778da9;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .main-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 2rem;
+            min-height: calc(100vh - 140px);
+        }
+
+        @media (max-width: 1024px) {
+            .main-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .map-container {
+            background: rgba(27, 38, 59, 0.8);
+            border-radius: 20px;
+            overflow: hidden;
+            border: 1px solid rgba(119, 141, 169, 0.2);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            position: relative;
+        }
+
+        #map {
+            width: 100%;
+            height: 100%;
+            min-height: 600px;
+            border-radius: 20px;
+        }
+
+        .sidebar {
+            background: rgba(27, 38, 59, 0.9);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            border: 1px solid rgba(119, 141, 169, 0.2);
+            padding: 1.5rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            max-height: calc(100vh - 200px);
+            overflow-y: auto;
+        }
+
+        .sidebar::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .sidebar::-webkit-scrollbar-track {
+            background: rgba(119, 141, 169, 0.1);
+            border-radius: 3px;
+        }
+
+        .sidebar::-webkit-scrollbar-thumb {
+            background: rgba(82, 183, 136, 0.5);
+            border-radius: 3px;
+        }
+
+        .sidebar-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #e0e1dd;
+        }
+
+        .org-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .org-card {
+            background: rgba(13, 27, 42, 0.6);
+            border: 1px solid rgba(119, 141, 169, 0.2);
+            border-radius: 12px;
+            padding: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .org-card:hover {
+            background: rgba(45, 106, 79, 0.2);
+            border-color: rgba(82, 183, 136, 0.4);
+            transform: translateX(4px);
+        }
+
+        .org-card.active {
+            background: rgba(45, 106, 79, 0.3);
+            border-color: #52b788;
+        }
+
+        .org-name {
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #e0e1dd;
+            margin-bottom: 0.5rem;
+            line-height: 1.4;
+        }
+
+        .org-address {
+            font-size: 0.75rem;
+            color: #778da9;
+            display: flex;
+            align-items: flex-start;
+            gap: 0.4rem;
+        }
+
+        .org-province {
+            font-size: 0.7rem;
+            color: #52b788;
+            margin-top: 0.4rem;
+            font-weight: 500;
+        }
+
+        .leaflet-popup-content-wrapper {
+            background: rgba(13, 27, 42, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(82, 183, 136, 0.4);
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+        }
+
+        .leaflet-popup-content {
+            color: #e0e1dd;
+            font-family: 'Inter', sans-serif;
+            margin: 12px 16px;
+        }
+
+        .leaflet-popup-tip {
+            background: rgba(13, 27, 42, 0.95);
+            border: 1px solid rgba(82, 183, 136, 0.4);
+        }
+
+        .popup-title {
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #52b788;
+        }
+
+        .popup-address {
+            font-size: 0.8rem;
+            color: #778da9;
+        }
+
+        .popup-province {
+            font-size: 0.75rem;
+            color: #e0e1dd;
+            margin-top: 0.3rem;
+            font-weight: 500;
+        }
+
+        .legend {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            background: rgba(13, 27, 42, 0.9);
+            backdrop-filter: blur(10px);
+            padding: 1rem;
+            border-radius: 12px;
+            border: 1px solid rgba(119, 141, 169, 0.3);
+            z-index: 1000;
+        }
+
+        .legend-title {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #778da9;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.8rem;
+            color: #e0e1dd;
+        }
+
+        .legend-dot {
+            width: 12px;
+            height: 12px;
+            background: linear-gradient(135deg, #2d6a4f, #52b788);
+            border-radius: 50%;
+            box-shadow: 0 0 10px rgba(82, 183, 136, 0.5);
+        }
+
+        .source-info {
+            text-align: center;
+            padding: 1rem;
+            color: #778da9;
+            font-size: 0.75rem;
+        }
+
+        .source-info a {
+            color: #52b788;
+            text-decoration: none;
+        }
+
+        .source-info a:hover {
+            text-decoration: underline;
+        }
+
+        .filter-section {
+            margin-bottom: 1rem;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            background: rgba(13, 27, 42, 0.8);
+            border: 1px solid rgba(119, 141, 169, 0.3);
+            border-radius: 10px;
+            color: #e0e1dd;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+        }
+
+        .search-input::placeholder {
+            color: #778da9;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #52b788;
+            box-shadow: 0 0 0 3px rgba(82, 183, 136, 0.2);
+        }
+
+        .province-badge {
+            display: inline-block;
+            background: rgba(82, 183, 136, 0.2);
+            color: #52b788;
+            padding: 0.2rem 0.5rem;
+            border-radius: 6px;
+            font-size: 0.65rem;
+            font-weight: 500;
+            margin-top: 0.3rem;
+        }
+    </style>
+</head>
+
+<body>
+    <header class="header">
+        <div class="header-content">
+            <div class="title-section">
+                <div class="logo">🕌</div>
+                <div>
+                    <h1>Organizaciones Islámicas en Argentina</h1>
+                    <p class="subtitle">Registro Nacional de Cultos - Cancillería Argentina</p>
+                </div>
+            </div>
+            <div class="stats-container">
+                <div class="stat-card">
+                    <div class="stat-number" id="total-count">25</div>
+                    <div class="stat-label">Organizaciones</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="province-count">10</div>
+                    <div class="stat-label">Provincias</div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-container">
+        <div class="map-container">
+            <div id="map"></div>
+            <div class="legend">
+                <div class="legend-title">Leyenda</div>
+                <div class="legend-item">
+                    <div class="legend-dot"></div>
+                    <span>Centro/Mezquita Islámica</span>
+                </div>
+            </div>
+        </div>
+
+        <aside class="sidebar">
+            <div class="filter-section">
+                <input type="text" class="search-input" id="search" placeholder="🔍 Buscar organización...">
+            </div>
+            <h2 class="sidebar-title">📋 Lista de Organizaciones</h2>
+            <div class="org-list" id="org-list"></div>
+        </aside>
+    </main>
+
+    <footer class="source-info">
+        Fuente: <a href="https://cancilleria.gob.ar/userfiles/datos/registro-culto-export.csv" target="_blank">Registro
+            Nacional de Cultos - Cancillería Argentina</a>
+    </footer>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        // Datos de las organizaciones islámicas extraídas del registro
+        const organizaciones = [
+            {
+                nombre: "Centro Islámico de la República Argentina",
+                direccion: "San Juan 3049",
+                localidad: "Capital Federal",
+                provincia: "Ciudad Autónoma de Buenos Aires",
+                registro: "747",
+                lat: -34.6224,
+                lng: -58.4135
+            },
+            {
+                nombre: "Asociación Cultural Pan-Islámica",
+                direccion: "Santiago 761",
+                localidad: "Tucumán",
+                provincia: "Tucumán",
+                registro: "1063",
+                lat: -26.8241,
+                lng: -65.2226
+            },
+            {
+                nombre: "Asociación para la Difusión del Islam en América",
+                direccion: "Rojas 6, Piso 2, Of 1",
+                localidad: "Capital Federal",
+                provincia: "Ciudad Autónoma de Buenos Aires",
+                registro: "1422",
+                lat: -34.6037,
+                lng: -58.3816
+            },
+            {
+                nombre: "Asociación para la Difusión del Islam en América - Filial 1",
+                direccion: "Calle 4 N° 1153",
+                localidad: "La Plata",
+                provincia: "Buenos Aires",
+                registro: "1422",
+                lat: -34.9205,
+                lng: -57.9536
+            },
+            {
+                nombre: "Asociación para la Difusión del Islam en América - Filial 2",
+                direccion: "Corrientes 1340",
+                localidad: "San Miguel",
+                provincia: "Tucumán",
+                registro: "1422",
+                lat: -26.7288,
+                lng: -65.3163
+            },
+            {
+                nombre: "Asociación para la Difusión del Islam en América - Filial 3",
+                direccion: "Gral López 2618, 2° Piso Of 4",
+                localidad: "Santa Fe",
+                provincia: "Santa Fe",
+                registro: "1422",
+                lat: -31.6333,
+                lng: -60.7000
+            },
+            {
+                nombre: "Comunidad de la Juventud Musulmana",
+                direccion: "29 de Septiembre 1971",
+                localidad: "Córdoba",
+                provincia: "Córdoba",
+                registro: "1632",
+                lat: -31.4201,
+                lng: -64.1888
+            },
+            {
+                nombre: "Instituto Cultural Islámico y Mezquita de Córdoba",
+                direccion: "Campillo 435, Barrio Cofico",
+                localidad: "Córdoba",
+                provincia: "Córdoba",
+                registro: "1838",
+                lat: -31.4035,
+                lng: -64.1926
+            },
+            {
+                nombre: "Movimiento Islámico Latinoamericano",
+                direccion: "Av. Belgrano 3277, 6°",
+                localidad: "Capital Federal",
+                provincia: "Ciudad Autónoma de Buenos Aires",
+                registro: "2575",
+                lat: -34.6118,
+                lng: -58.4183
+            },
+            {
+                nombre: "Movimiento Islámico Latinoamericano - Filial 1",
+                direccion: "Alberti 1622",
+                localidad: "Capital Federal",
+                provincia: "Ciudad Autónoma de Buenos Aires",
+                registro: "2575",
+                lat: -34.6150,
+                lng: -58.4120
+            },
+            {
+                nombre: "Organización Islámica Argentina",
+                direccion: "Crisostomo Alvarez 840",
+                localidad: "San Miguel de Tucumán",
+                provincia: "Tucumán",
+                registro: "2752",
+                lat: -26.8303,
+                lng: -65.2037
+            },
+            {
+                nombre: "Organización Islámica Argentina - Filial 1 (Mezquita Tauhid)",
+                direccion: "San Nicolás 674",
+                localidad: "Capital Federal",
+                provincia: "Ciudad Autónoma de Buenos Aires",
+                registro: "2752",
+                lat: -34.6025,
+                lng: -58.3914
+            },
+            {
+                nombre: "Federación de Entidades Islámicas Fe de Islam",
+                direccion: "Pavón 2501, 3° 'A'",
+                localidad: "Capital Federal",
+                provincia: "Ciudad Autónoma de Buenos Aires",
+                registro: "3031",
+                lat: -34.6285,
+                lng: -58.4017
+            },
+            {
+                nombre: "Sociedad de Socorros Mutuos y Ayuda Social Árabe Musulmana de Córdoba",
+                direccion: "Salguero 265",
+                localidad: "Córdoba",
+                provincia: "Córdoba",
+                registro: "3096",
+                lat: -31.4135,
+                lng: -64.1811
+            },
+            {
+                nombre: "Asociación Argentino Islámica",
+                direccion: "Rivadavia 1100",
+                localidad: "Cañuelas",
+                provincia: "Buenos Aires",
+                registro: "3216",
+                lat: -35.0547,
+                lng: -58.7553
+            },
+            {
+                nombre: "Centro Cultural Islámico Custodio de las Dos Sagradas Mezquitas Rey Fahd",
+                direccion: "Av. Bullrich 55",
+                localidad: "Capital Federal",
+                provincia: "Ciudad Autónoma de Buenos Aires",
+                registro: "3268",
+                lat: -34.5732,
+                lng: -58.4073
+            },
+            {
+                nombre: "Centro Islámico Árabe de Mendoza",
+                direccion: "Remedios de Escalada 1933",
+                localidad: "Mendoza",
+                provincia: "Mendoza",
+                registro: "3457",
+                lat: -32.8908,
+                lng: -68.8272
+            },
+            {
+                nombre: "Organización Islámica para América Latina",
+                direccion: "Av. Belgrano 258, Piso 7",
+                localidad: "Capital Federal",
+                provincia: "Ciudad Autónoma de Buenos Aires",
+                registro: "3527",
+                lat: -34.6090,
+                lng: -58.3731
+            },
+            {
+                nombre: "Asociación Civil Cultural Yerrahi para la Difusión del Islam",
+                direccion: "Teodoro García 2851 (Colegiales)",
+                localidad: "Capital Federal",
+                provincia: "Ciudad Autónoma de Buenos Aires",
+                registro: "4197",
+                lat: -34.5708,
+                lng: -58.4483
+            },
+            {
+                nombre: "Centro Islámico de La Rioja",
+                direccion: "Base Marambio y Arturo Grimaux N° 9006",
+                localidad: "La Rioja",
+                provincia: "La Rioja",
+                registro: "5136",
+                lat: -29.4130,
+                lng: -66.8560
+            },
+            {
+                nombre: "Asociación Civil Unión Islámica",
+                direccion: "Mendoza 1764",
+                localidad: "Rosario",
+                provincia: "Santa Fe",
+                registro: "5289",
+                lat: -32.9468,
+                lng: -60.6393
+            },
+            {
+                nombre: "Centro Islámico de Salta",
+                direccion: "General Paz 716",
+                localidad: "Ciudad de Salta",
+                provincia: "Salta",
+                registro: "5882",
+                lat: -24.7859,
+                lng: -65.4116
+            },
+            {
+                nombre: "Comunidad Musulmana Ahmadia de Argentina",
+                direccion: "Güemes 4151",
+                localidad: "Ciudad Autónoma de Buenos Aires",
+                provincia: "Buenos Aires",
+                registro: "6307",
+                lat: -34.5841,
+                lng: -58.4266
+            },
+            {
+                nombre: "Centro Comunitario de Cultura Islámica",
+                direccion: "Tucumán 154",
+                localidad: "Lomas de Zamora",
+                provincia: "Buenos Aires",
+                registro: "8403",
+                lat: -34.7600,
+                lng: -58.3996
+            }
+        ];
+
+        // Inicializar mapa centrado en Argentina
+        const map = L.map('map').setView([-35.0, -65.0], 4);
+
+        // Agregar capa de mapa con estilo oscuro
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+            subdomains: 'abcd',
+            maxZoom: 19
+        }).addTo(map);
+
+        // Crear icono personalizado
+        const customIcon = L.divIcon({
+            className: 'custom-marker',
+            html: `<div style="
+                width: 28px;
+                height: 28px;
+                background: linear-gradient(135deg, #2d6a4f, #52b788);
+                border-radius: 50%;
+                border: 3px solid #e0e1dd;
+                box-shadow: 0 4px 15px rgba(45, 106, 79, 0.6), 0 0 20px rgba(82, 183, 136, 0.4);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 12px;
+            ">🕌</div>`,
+            iconSize: [28, 28],
+            iconAnchor: [14, 14],
+            popupAnchor: [0, -14]
+        });
+
+        // Grupo de marcadores
+        const markers = [];
+
+        // Agregar marcadores al mapa
+        organizaciones.forEach((org, index) => {
+            const marker = L.marker([org.lat, org.lng], { icon: customIcon })
+                .addTo(map)
+                .bindPopup(`
+                    <div class="popup-title">${org.nombre}</div>
+                    <div class="popup-address">📍 ${org.direccion}, ${org.localidad}</div>
+                    <div class="popup-province">🏛️ ${org.provincia}</div>
+                    <div style="font-size: 0.7rem; color: #778da9; margin-top: 0.5rem;">Registro N° ${org.registro}</div>
+                `);
+
+            marker.orgIndex = index;
+            markers.push(marker);
+        });
+
+        // Generar lista de organizaciones
+        function renderOrgList(orgs = organizaciones) {
+            const listContainer = document.getElementById('org-list');
+            listContainer.innerHTML = '';
+
+            orgs.forEach((org, index) => {
+                const orgIndex = organizaciones.indexOf(org);
+                const card = document.createElement('div');
+                card.className = 'org-card';
+                card.innerHTML = `
+                    <div class="org-name">${org.nombre}</div>
+                    <div class="org-address">📍 ${org.direccion}, ${org.localidad}</div>
+                    <div class="province-badge">${org.provincia}</div>
+                `;
+
+                card.addEventListener('click', () => {
+                    // Remover clase active de todas las tarjetas
+                    document.querySelectorAll('.org-card').forEach(c => c.classList.remove('active'));
+                    card.classList.add('active');
+
+                    // Centrar mapa y abrir popup
+                    map.setView([org.lat, org.lng], 14);
+                    markers[orgIndex].openPopup();
+                });
+
+                listContainer.appendChild(card);
+            });
+
+            // Actualizar contador
+            document.getElementById('total-count').textContent = orgs.length;
+        }
+
+        // Calcular provincias únicas
+        const provinciasUnicas = [...new Set(organizaciones.map(o => o.provincia))];
+        document.getElementById('province-count').textContent = provinciasUnicas.length;
+
+        // Búsqueda
+        document.getElementById('search').addEventListener('input', (e) => {
+            const query = e.target.value.toLowerCase();
+            const filtered = organizaciones.filter(org =>
+                org.nombre.toLowerCase().includes(query) ||
+                org.provincia.toLowerCase().includes(query) ||
+                org.localidad.toLowerCase().includes(query)
+            );
+            renderOrgList(filtered);
+        });
+
+        // Renderizar lista inicial
+        renderOrgList();
+
+        // Ajustar vista para mostrar todos los marcadores
+        const group = L.featureGroup(markers);
+        map.fitBounds(group.getBounds().pad(0.1));
+    </script>
+</body>
+
+</html>
